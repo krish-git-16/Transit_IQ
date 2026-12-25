@@ -6,6 +6,7 @@ import {
     Marker,
     Polyline,
     Popup,
+    CircleMarker,
     useMap,
 } from "react-leaflet";
 import L from "leaflet";
@@ -66,6 +67,7 @@ function FitMapBounds({ positions }) {
 function TransitMap({
     journeyStops = null,
     nearbyStops = null,
+    vehicles = [],
 }) {
     const isJourneyMap =
         Array.isArray(journeyStops) && journeyStops.length > 0;
@@ -78,8 +80,8 @@ function TransitMap({
         const selectedStops = isJourneyMap
             ? journeyStops
             : isNearbyMap
-              ? nearbyStops
-              : demoStops;
+                ? nearbyStops
+                : demoStops;
 
         return selectedStops
             .map((stop, index) => ({
@@ -149,8 +151,8 @@ function TransitMap({
                                         {index === 0
                                             ? "Starting point"
                                             : index === stops.length - 1
-                                              ? "Destination"
-                                              : "Intermediate stop"}
+                                                ? "Destination"
+                                                : "Intermediate stop"}
                                     </p>
                                 )}
 
@@ -164,6 +166,33 @@ function TransitMap({
                     </Marker>
                 ))}
 
+                {vehicles.map((vehicle) => (
+                    <CircleMarker
+                        key={vehicle.id}
+                        center={[vehicle.latitude, vehicle.longitude]}
+                        radius={7}
+                        pathOptions={{
+                            color: "#ffffff",
+                            weight: 2,
+                            fillColor: "#16a34a",
+                            fillOpacity: 1,
+                        }}
+                    >
+                        <Popup>
+                            <div>
+                                <strong>Live Bus</strong>
+                                <p className="text-sm mt-1">
+                                    Vehicle ID: {vehicle.vehicleId}
+                                </p>
+                                {vehicle.speed !== null && (
+                                    <p className="text-sm">
+                                        Speed: {(vehicle.speed * 3.6).toFixed(1)} km/h
+                                    </p>
+                                )}
+                            </div>
+                        </Popup>
+                    </CircleMarker>
+                ))}
                 {isJourneyMap && positions.length > 1 && (
                     <Polyline
                         positions={positions}

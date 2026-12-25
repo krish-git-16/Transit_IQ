@@ -142,5 +142,9 @@ export const searchLocations = async (query) => {
 
     return response.data;
 };
-
+// Get live bus positions
+export const getLiveVehicles = async () => {
+    const response = await API.get("/live-vehicles");
+    return response.data;
+};
 export default API;

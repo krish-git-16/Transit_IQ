@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Bus,
     Train,
@@ -12,7 +12,7 @@ import {
     LocateFixed,
     AlertCircle,
 } from "lucide-react";
-import { getNearbyStops } from "../services/api";
+import { getNearbyStops, getLiveVehicles } from "../services/api";
 import TransitMap from "../components/TransitMap";
 
 function LiveTracking() {
@@ -21,7 +21,48 @@ function LiveTracking() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [lastUpdated, setLastUpdated] = useState(null);
+    const [vehicles, setVehicles] = useState([]);
+    const [vehicleLoading, setVehicleLoading] = useState(true);
+    const [vehicleError, setVehicleError] = useState("");
+    const [vehicleLastUpdated, setVehicleLastUpdated] = useState(null);
 
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchVehicles = async () => {
+            try {
+                const data = await getLiveVehicles();
+
+                if (!isMounted) return;
+
+                setVehicles(data.vehicles || []);
+                setVehicleError("");
+                setVehicleLastUpdated(new Date());
+            } catch (error) {
+                if (!isMounted) return;
+
+                console.error("Live vehicle error:", error);
+
+                setVehicleError(
+                    error.response?.data?.message ||
+                    "Unable to fetch live bus positions."
+                );
+            } finally {
+                if (isMounted) {
+                    setVehicleLoading(false);
+                }
+            }
+        };
+
+        fetchVehicles();
+
+        const intervalId = setInterval(fetchVehicles, 30000);
+
+        return () => {
+            isMounted = false;
+            clearInterval(intervalId);
+        };
+    }, []);
     const handleLocation = () => {
         if (!navigator.geolocation) {
             setError("Geolocation is not supported by your browser.");
@@ -93,9 +134,16 @@ function LiveTracking() {
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
-                    <WifiOff size={17} />
-                    Vehicle live feed unavailable
+                <div className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm ${vehicleError
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-green-200 bg-green-50 text-green-700"
+                    }`}>
+                    <Radio size={17} />
+                    {vehicleLoading
+                        ? "Connecting to live feed..."
+                        : vehicleError
+                            ? "Vehicle feed unavailable"
+                            : "Live vehicle feed connected"}
                 </div>
             </div>
 
@@ -104,7 +152,7 @@ function LiveTracking() {
                 {[
                     {
                         title: "Active Buses",
-                        value: "--",
+                        value: vehicleLoading ? "--" : vehicles.length,
                         icon: Bus,
                         color: "text-blue-600",
                         bg: "bg-blue-50",
@@ -125,8 +173,8 @@ function LiveTracking() {
                     },
                     {
                         title: "Last Updated",
-                        value: lastUpdated
-                            ? lastUpdated.toLocaleTimeString()
+                        value: vehicleLastUpdated
+                            ? vehicleLastUpdated.toLocaleTimeString()
                             : "--",
                         icon: Clock,
                         color: "text-orange-600",
@@ -247,6 +295,7 @@ function LiveTracking() {
                                     },
                                     ...nearbyStops,
                                 ]}
+                                vehicles={vehicles}
                             />
                         </div>
                     )}

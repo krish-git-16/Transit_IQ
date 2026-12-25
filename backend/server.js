@@ -9,6 +9,7 @@ const cors = require("cors");
 const db = require("./config/db");
 
 // Import routes
+
 const stopRoutes = require("./routes/stopRoutes");
 const routeRoutes = require("./routes/routeRoutes");
 const agencyRoutes = require("./routes/agencyRoutes");
@@ -18,6 +19,7 @@ const authRoutes = require("./routes/authRoutes");
 const verifyToken = require("./middleware/authMiddleware");
 const savedJourneyRoutes = require("./routes/savedJourneyRoutes");
 const historyRoutes = require("./routes/historyRoutes");
+const liveVehicleRoutes = require("./routes/liveVehicleRoutes");
 
 const app = express();
 
@@ -34,6 +36,7 @@ app.use("/api/journeys", journeyRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/saved-journeys", savedJourneyRoutes);
 app.use("/api/history", historyRoutes);
+app.use("/api/live-vehicles", liveVehicleRoutes);
 // Welcome route
 app.get("/", (req, res) => {
   res.json({
