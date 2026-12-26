@@ -184,6 +184,9 @@ function TransitMap({
                                 <p className="text-sm mt-1">
                                     Vehicle ID: {vehicle.vehicleId}
                                 </p>
+                                <p className="text-sm">
+                                    Route Number: {vehicle.routeNumber || "Not available"}
+                                </p>                                
                                 {vehicle.speed !== null && (
                                     <p className="text-sm">
                                         Speed: {(vehicle.speed * 3.6).toFixed(1)} km/h
